@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BLAYZE GAMES — Tactical Multiplayer &amp; Creator Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-obsidian: #09090b;
+      --bg-charcoal: #111114;
+      --bg-graphite: #18181d;
+      --surface-glass: rgba(22, 22, 27, 0.76);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-highlight: rgba(255, 255, 255, 0.24);
+      --text-primary: #f4f4f6;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --radius-sm: 6px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-obsidian);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.6;
+    }
+
+    h1, h2, h3, h4, .brand-text, .timer-digits {
+      font-family: 'Space Grotesk', sans-serif;
+      letter-spacing: -0.02em;
+    }
+
+    code, .mono, pre { font-family: 'JetBrains Mono', monospace; }
+
+    /* Abstract Monochrome Geometric Background */
+    .abstract-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 15% 12%, #222229 0%, #09090b 52%),
+        linear-gradient(145deg, #09090b 0%, #131317 100%);
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(115px);
+      opacity: 0.34;
+      pointer-events: none;
+    }
+
+    .orb-1 {
+      width: 540px;
+      height: 540px;
+      background: radial-gradient(circle, #52525b, transparent 70%);
+      top: -140px;
+      right: -100px;
+    }
+
+    .orb-2 {
+      width: 620px;
+      height: 620px;
+      background: radial-gradient(circle, #27272a, transparent 70%);
+      bottom: -200px;
+      left: -140px;
+    }
+
+    .geo-grid {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Top Navigation */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(9, 9, 11, 0.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .nav-inner {
+      height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text-primary);
+      font-size: 1.15rem;
+      white-space: nowrap;
+    }
+
+    .brand-mark {
+      width: 14px;
+      height: 14px;
+      background: linear-gradient(135deg, #ffffff 0%, #52525b 100%);
+      transform: rotate(45deg);
+      display: inline-block;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+    }
+
+    .nav-links a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.86rem;
+      font-weight: 500;
+      transition: color 0.2s ease;
+    }
+
+    .nav-links a:hover { color: var(--text-primary); }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      font-size: 0.86rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: #f4f4f5;
+      color: #09090b;
+    }
+
+    .btn-primary:hover {
+      background: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-primary);
+      border-color: var(--border-subtle);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: var(--border-highlight);
+    }
+
+    .btn-sm { padding: 7px 12px; font-size: 0.78rem; }
+    .full-width { width: 100%; }
+
+    /* Hero + Sidebar (Echoing Legacy Event & Counter Widgets in Monochrome) */
+    .hero { padding: 72px 0 60px; }
+
+    .hero-layout {
+      display: grid;
+      grid-template-columns: 1.45fr 0.75fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    .glass-panel {
+      background: var(--surface-glass);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      backdrop-filter: blur(18px);
+      padding: 28px;
+      transition: border-color 0.25s ease;
+    }
+
+    .glass-panel:hover { border-color: var(--border-highlight); }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-size: clamp(2.1rem, 4vw, 3.2rem);
+      line-height: 1.1;
+      margin-bottom: 16px;
+    }
+
+    .text-gradient {
+      background: linear-gradient(90deg, #ffffff 0%, #71717a 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-sub {
+      color: var(--text-secondary);
+      font-size: 0.98rem;
+      margin-bottom: 24px;
+      max-width: 620px;
+    }
+
+    .event-box {
+      margin-top: 22px;
+      padding: 20px;
+      border-radius: var(--radius-md);
+      background: rgba(9, 9, 11, 0.65);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .timer-digits {
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sidebar-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .widget-card {
+      background: var(--surface-glass);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 20px;
+    }
+
+    .widget-title {
+      font-size: 0.74rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .counter-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 0.88rem;
+    }
+
+    .counter-row:last-child { border-bottom: none; }
+
+    .discord-box {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .discord-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .online-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #e4e4e7;
+    }
+
+    /* Sections & Filters */
+    .section { padding: 72px 0; }
+
+    .section-alt {
+      background: rgba(255, 255, 255, 0.015);
+      border-top: 1px solid var(--border-subtle);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 30px;
+      flex-wrap: wrap;
+      gap: 18px;
+    }
+
+    .section-header h2 { font-size: 1.9rem; }
+
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      padding: 7px 13px;
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .filter-btn.active,
+    .filter-btn:hover {
+      background: #f4f4f5;
+      color: #09090b;
+      border-color: #f4f4f5;
+      font-weight: 600;
+    }
+
+    /* Games Grid */
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 20px;
+    }
+
+    .game-card {
+      background: linear-gradient(160deg, rgba(26, 26, 32, 0.86) 0%, rgba(14, 14, 17, 0.95) 100%);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .game-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--border-highlight);
+    }
+
+    .game-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .badge {
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text-primary);
+    }
+
+    .game-card h3 { font-size: 1.25rem; margin-bottom: 4px; }
+    .game-sub { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 12px; }
+    .game-desc { font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 14px; }
+
+    .game-foot {
+      padding-top: 12px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .tags { display: flex; gap: 5px; flex-wrap: wrap; }
+    .tag {
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-secondary);
+      font-size: 0.7rem;
+    }
+
+    /* YouTube Creator Debugger Section */
+    .yt-toolbar {
+      background: var(--bg-charcoal);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      margin-bottom: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .yt-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .yt-key-form {
+      display: flex;
+      gap: 8px;
+      flex: 1;
+      min-width: 260px;
+      max-width: 580px;
+    }
+
+    .yt-split-view {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    .lane-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .lane-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .yt-video-card {
+      background: linear-gradient(155deg, rgba(25, 25, 30, 0.9) 0%, rgba(13, 13, 16, 0.96) 100%);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: grid;
+      grid-template-columns: 148px 1fr;
+      gap: 14px;
+      align-items: center;
+      cursor: pointer;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .yt-video-card:hover {
+      border-color: var(--border-highlight);
+      transform: translateY(-2px);
+    }
+
+    .yt-thumb {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: #09090b;
+    }
+
+    .yt-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: grayscale(20%);
+    }
+
+    .yt-video-card:hover .yt-thumb img { filter: grayscale(0%); }
+
+    .yt-play-badge {
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(9, 9, 11, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+    }
+
+    .yt-info h4 {
+      font-size: 0.92rem;
+      line-height: 1.3;
+      margin-bottom: 4px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .yt-meta-line {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .debug-box {
+      background: #060608;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      font-size: 0.75rem;
+      color: #a1a1aa;
+      max-height: 165px;
+      overflow-y: auto;
+      display: none;
+      white-space: pre-wrap;
+    }
+
+    .debug-box.open { display: block; }
+
+    /* Creator's Club Tiers & Forms */
+    .tiers-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+
+    .tier-card {
+      background: var(--bg-charcoal);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 20px;
+    }
+
+    .tier-card h4 { font-size: 1.1rem; margin: 4px 0 8px; }
+    .tier-card p { font-size: 0.84rem; color: var(--text-secondary); }
+
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    .modern-form { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    input, select, textarea {
+      width: 100%;
+      background: rgba(9, 9, 11, 0.85);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.85rem;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus { border-color: var(--border-highlight); }
+
+    .feedback { font-size: 0.8rem; color: var(--text-primary); min-height: 18px; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(0, 0, 0, 0.86);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      width: 100%;
+      max-width: 860px;
+      background: #0d0d10;
+      border: 1px solid var(--border-highlight);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 0.86rem;
+    }
+
+    .modal-player {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      background: #000;
+    }
+
+    .modal-player iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    /* Footer */
+    .footer {
+      border-top: 1px solid var(--border-subtle);
+      padding: 36px 0;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .footer-links { display: flex; gap: 20px; flex-wrap: wrap; }
+    .footer-links a { color: var(--text-secondary); text-decoration: none; }
+    .footer-links a:hover { color: var(--text-primary); }
+
+    @media (max-width: 960px) {
+      .hero-layout,
+      .yt-split-view,
+      .tiers-grid,
+      .split-grid { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+
+    @media (max-width: 560px) {
+      .yt-video-card { grid-template-columns: 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Abstract Black & Grey Geometric Background -->
+  <div class="abstract-canvas" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <svg class="geo-grid" viewBox="0 0 1440 900" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M-120 190L610 920M260 -60L1200 880M820 -120L1560 620" stroke="url(#monochromeLine)" stroke-width="1" />
+      <polygon points="1060,110 1350,255 1230,550 930,410" stroke="rgba(255,255,255,0.05)" stroke-width="1" fill="rgba(255,255,255,0.01)" />
+      <polygon points="130,520 380,460 450,740 180,810" stroke="rgba(255,255,255,0.04)" stroke-width="1" fill="none" />
+      <defs>
+        <linearGradient id="monochromeLine" x1="0" y1="0" x2="1440" y2="900" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="rgba(255,255,255,0.01)" />
+          <stop offset="50%" stop-color="rgba(255,255,255,0.08)" />
+          <stop offset="100%" stop-color="rgba(255,255,255,0.01)" />
+        </linearGradient>
+      </defs>
+    </svg>
+  </div>
+
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#" class="brand">
+        <span class="brand-mark"></span>
+        <span class="brand-text">BLAYZE<strong>GAMES</strong></span>
+      </a>
+
+      <nav class="nav-links">
+        <a href="#games">Games</a>
+        <a href="#creators-yt">Content Creators (#bulletforce)</a>
+        <a href="#creators-club">Creator's Club</a>
+        <a href="https://forums.blayzegames.com/" target="_blank" rel="noopener">Forums</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="https://discord.gg/RfWvhZD" target="_blank" rel="noopener" class="btn btn-primary btn-sm">Discord Server ↗</a>
+        <a href="#support" class="btn btn-ghost btn-sm">Support</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero + Legacy-Inspired Event Timer & Discord/Social Sidebar -->
+    <section class="hero">
+      <div class="container hero-layout">
+        <div class="glass-panel">
+          <span class="eyebrow">BLAYZE GAMES • TACTICAL MULTIPLAYER STUDIO</span>
+          <h1>Monochrome Precision.<br /><span class="text-gradient">Built for Competitive FPS.</span></h1>
+          <p class="hero-sub">
+            Founded by Lucas Wilde (<strong>@nxtboyIII</strong>), Blayze Games powers <em>Bullet Force</em>, <em>Forward Assault</em>, <em>FireFront</em>, <em>Assault Bots</em>, and <em>Project Gamma</em> across mobile, desktop, and WebGL.
+          </p>
+
+          <div class="hero-actions">
+            <a href="https://discord.gg/RfWvhZD" target="_blank" rel="noopener" class="btn btn-primary">Join Bullet Force Discord ↗</a>
+            <a href="#creators-yt" class="btn btn-ghost">Debug #bulletforce &amp; #bulletforcepc</a>
+            <a href="#games" class="btn btn-ghost">All Games</a>
+          </div>
+
+          <div class="event-box">
+            <div>
+              <span class="eyebrow" style="margin-bottom:4px;">COMMUNITY PLAYTEST &amp; EVENT WINDOW</span>
+              <div style="font-weight:600; font-size:1rem;">Project Gamma &amp; Custom Lobby Session</div>
+              <div style="font-size:0.8rem; color:var(--text-muted);">Coordinate squads in the official Discord server before kickoff</div>
+            </div>
+            <div class="timer-digits" id="eventCountdown">04:41:35</div>
+          </div>
+        </div>
+
+        <aside class="sidebar-stack">
+          <!-- Discord Server Card -->
+          <div class="widget-card discord-box">
+            <div class="discord-header">
+              <span class="widget-title" style="margin:0;">DISCORD • BULLET FORCE</span>
+              <span class="online-pill"><span class="dot"></span> Community Hub</span>
+            </div>
+            <p style="font-size:0.85rem; color:var(--text-secondary);">
+              Find custom lobbies, report rule-breakers, join tournaments, and connect with Blayze Games creators.
+            </p>
+            <a href="https://discord.gg/RfWvhZD" target="_blank" rel="noopener" class="btn btn-primary full-width">
+              Open discord.gg/RfWvhZD ↗
+            </a>
+          </div>
+
+          <!-- Social & Community Counter Card -->
+          <div class="widget-card">
+            <div class="widget-title">COMMUNITY &amp; CHANNELS</div>
+            <div class="counter-row">
+              <span>Discord Server</span>
+              <a href="https://discord.gg/RfWvhZD" target="_blank" rel="noopener" class="mono" style="color:var(--text-primary); font-size:0.8rem;">discord.gg/RfWvhZD</a>
+            </div>
+            <div class="counter-row">
+              <span>YouTube Hashtag</span>
+              <a href="https://www.youtube.com/hashtag/bulletforce" target="_blank" rel="noopener" class="mono" style="color:var(--text-primary); font-size:0.8rem;">#bulletforce</a>
+            </div>
+            <div class="counter-row">
+              <span>PC / WebGL Tag</span>
+              <a href="https://www.youtube.com/hashtag/bulletforcepc" target="_blank" rel="noopener" class="mono" style="color:var(--text-primary); font-size:0.8rem;">#bulletforcepc</a>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Content Creator Section: New & Old YouTube Videos + YT API Debugger -->
+    <section id="creators-yt" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="eyebrow">YOUTUBE DATA API v3 • NEW &amp; CLASSIC ARCHIVE</span>
+            <h2>Content Creators: #bulletforce &amp; #bulletforcepc</h2>
+          </div>
+          <div class="filter-bar" id="tagFilterBar">
+            <button class="filter-btn active" data-tag="ALL">All Tags</button>
+            <button class="filter-btn" data-tag="BULLETFORCE">#bulletforce</button>
+            <button class="filter-btn" data-tag="BULLETFORCEPC">#bulletforcepc</button>
+          </div>
+        </div>
+
+        <!-- YT API Key & Debug Controls -->
+        <div class="yt-toolbar">
+          <div class="yt-top-row">
+            <div class="yt-key-form">
+              <input type="password" id="ytApiKey" placeholder="Paste YouTube Data API v3 Key to query live #bulletforce &amp; #bulletforcepc..." />
+              <button type="button" id="runYtApiBtn" class="btn btn-primary btn-sm">Query YT API</button>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <span id="ytApiModeLabel" class="mono" style="font-size:0.74rem; color:var(--text-secondary);">SOURCE: CURATED NEW + OLD</span>
+              <button type="button" id="toggleDebugBtn" class="btn btn-ghost btn-sm">API Debug Log</button>
+            </div>
+          </div>
+          <div class="debug-box" id="ytDebugLog">[YT-DEBUG] Ready. Showing New and Old #bulletforce / #bulletforcepc videos. Enter a YouTube Data API v3 key above and click "Query YT API" to test live search.list responses.</div>
+        </div>
+
+        <!-- Split View: New Videos vs Old / Classic Videos -->
+        <div class="yt-split-view">
+          <div class="glass-panel" style="padding:22px;">
+            <div class="lane-header">
+              <div>
+                <span class="eyebrow" style="margin:0;">RECENT UPLOADS</span>
+                <h3 style="font-size:1.2rem;">New #bulletforce &amp; #bulletforcepc</h3>
+              </div>
+              <span class="badge mono" id="newCountBadge">0</span>
+            </div>
+            <div class="lane-list" id="newVideosList"></div>
+          </div>
+
+          <div class="glass-panel" style="padding:22px;">
+            <div class="lane-header">
+              <div>
+                <span class="eyebrow" style="margin:0;">CLASSIC &amp; LEGACY</span>
+                <h3 style="font-size:1.2rem;">Old #bulletforce &amp; #bulletforcepc</h3>
+              </div>
+              <span class="badge mono" id="oldCountBadge">0</span>
+            </div>
+            <div class="lane-list" id="oldVideosList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Games Catalog Section -->
+    <section id="games" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="eyebrow">BLAYZE GAMES CATALOG</span>
+            <h2>Games Roster</h2>
+          </div>
+          <div class="filter-bar" id="gameFilters">
+            <button class="filter-btn active" data-cat="ALL">All Games</button>
+            <button class="filter-btn" data-cat="FPS">FPS &amp; Action</button>
+            <button class="filter-btn" data-cat="WebGL">WebGL / PC</button>
+            <button class="filter-btn" data-cat="Arcade">Puzzle &amp; Casual</button>
+          </div>
+        </div>
+        <div class="games-grid" id="gamesGrid"></div>
+      </div>
+    </section>
+
+    <!-- Creator's Club Tiers & Support / Application Forms -->
+    <section id="creators-club" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="eyebrow">CREATOR'S CLUB &amp; PLAYER SUPPORT</span>
+            <h2>Partner Program &amp; Help Desk</h2>
+          </div>
+          <a href="https://discord.gg/RfWvhZD" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">Discord Community ↗</a>
+        </div>
+
+        <div class="tiers-grid">
+          <div class="tier-card">
+            <span class="eyebrow" style="margin:0;">1,000+ SUBSCRIBERS</span>
+            <h4>Bronze Creator</h4>
+            <p>2,500 GOLD monthly ration, Creator's Club Discord access, and creator recognition.</p>
+          </div>
+          <div class="tier-card">
+            <span class="eyebrow" style="margin:0;">2,500+ SUBSCRIBERS</span>
+            <h4>Silver Creator</h4>
+            <p>5,000 GOLD monthly ration, giveaway support, and priority video showcase consideration.</p>
+          </div>
+          <div class="tier-card">
+            <span class="eyebrow" style="margin:0;">10,000+ SUBSCRIBERS</span>
+            <h4>Gold Creator</h4>
+            <p>10,000 GOLD monthly ration, special in-game creator tag, and direct dev updates.</p>
+          </div>
+        </div>
+
+        <div class="split-grid">
+          <div class="glass-panel">
+            <h3>Apply to Creator's Club</h3>
+            <p style="font-size:0.86rem; color:var(--text-secondary); margin-top:4px;">
+              Submit your channel for Bullet Force, Forward Assault, FireFront, or Assault Bots content.
+            </p>
+            <form id="creatorForm" class="modern-form">
+              <div class="form-row">
+                <input type="text" name="channel" placeholder="YouTube / Channel Name" required />
+                <input type="text" name="subs" placeholder="Subscriber Count (e.g. 2.5K)" required />
+              </div>
+              <input type="url" name="url" placeholder="Channel URL (https://youtube.com/...)" required />
+              <input type="email" name="email" placeholder="Contact Email" required />
+              <button type="submit" class="btn btn-primary full-width">Submit Creator Application</button>
+              <p class="feedback" id="creatorFeedback"></p>
+            </form>
+          </div>
+
+          <div id="support" class="glass-panel">
+            <h3>Support &amp; Discord Help</h3>
+            <p style="font-size:0.86rem; color:var(--text-secondary); margin-top:4px;">
+              Need help with an account, WebGL controls, or ban review? Log a note or join <a href="https://discord.gg/RfWvhZD" target="_blank" rel="noopener" style="color:var(--text-primary);">discord.gg/RfWvhZD</a>.
+            </p>
+            <form id="supportForm" class="modern-form">
+              <div class="form-row">
+                <input type="text" name="username" placeholder="In-Game Username" />
+                <select name="game">
+                  <option value="Bullet Force">Bullet Force</option>
+                  <option value="Forward Assault">Forward Assault</option>
+                  <option value="FireFront">FireFront</option>
+                  <option value="Assault Bots">Assault Bots</option>
+                  <option value="Project Gamma">Project Gamma</option>
+                </select>
+              </div>
+              <input type="email" name="email" placeholder="Reply Email" required />
+              <textarea name="message" rows="3" placeholder="Describe your issue, platform (Mobile / WebGL PC), or question..." required></textarea>
+              <button type="submit" class="btn btn-ghost full-width">Send Support Request</button>
+              <p class="feedback" id="supportFeedback"></p>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Video Preview Modal -->
+  <div class="modal-backdrop" id="playerModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <strong id="playerTitle">YouTube Preview</strong>
+        <button type="button" id="closePlayerBtn" class="btn btn-ghost btn-sm">Close ✕</button>
+      </div>
+      <div class="modal-player">
+        <iframe id="playerFrame" src="" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <span class="brand-text">BLAYZE<strong>GAMES</strong></span>
+        <p>© 2026 Blayze Games, L.L.C. • Founded by Lucas Wilde (@nxtboyIII)</p>
+      </div>
+      <div class="footer-links">
+        <a href="https://discord.gg/RfWvhZD" target="_blank" rel="noopener">Discord (discord.gg/RfWvhZD)</a>
+        <a href="#creators-yt">#bulletforce</a>
+        <a href="#creators-yt">#bulletforcepc</a>
+        <a href="https://forums.blayzegames.com/" target="_blank" rel="noopener">Forums</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      // --- EVENT COUNTDOWN ---
+      const countdownEl = document.getElementById('eventCountdown');
+      let totalSeconds = 4 * 3600 + 41 * 60 + 35;
+      setInterval(() => {
+        totalSeconds = totalSeconds > 0 ? totalSeconds - 1 : 4 * 3600 + 41 * 60 + 35;
+        const h = String(Math.floor(totalSeconds / 3600)).padStart(2, '0');
+        const m = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, '0');
+        const s = String(totalSeconds % 60).padStart(2, '0');
+        countdownEl.textContent = `${h}:${m}:${s}`;
+      }, 1000);
+
+      // --- GAMES CATALOG ---
+      const games = [
+        { title: 'Bullet Force', cat: 'FPS', sub: '20-Player Tactical 3D FPS', desc: 'Weapon customization, killstreaks, custom lobbies, and bot matches on mobile & WebGL.', platforms: ['iOS', 'Android', 'WebGL'] },
+        { title: 'Forward Assault', cat: 'FPS', sub: 'Competitive Tactical Shooter', desc: 'Round-based bomb defusal, recoil control, clan play, and browser WebGL support.', platforms: ['iOS', 'Android', 'WebGL'] },
+        { title: 'FireFront', cat: 'FPS', sub: '64-Player Mobile Combined Arms', desc: 'Squad spawning, armored vehicles, helicopters, and destructible battlegrounds.', platforms: ['iOS', 'Android'] },
+        { title: 'Assault Bots: Multiplayer', cat: 'FPS', sub: 'Modular Mech & Tank Arena', desc: 'Build custom rigs with modular chassis, heavy weapons, and cross-platform play.', platforms: ['Steam', 'iOS', 'Android'] },
+        { title: 'Project Gamma', cat: 'FPS', sub: 'Experimental Multiplayer Sandbox', desc: 'Community testbed for next-gen movement, netcode, and live playtest events.', platforms: ['WebGL', 'PC'] },
+        { title: 'Plated Glory', cat: 'FPS', sub: 'Armored Tank Combat', desc: 'Tactical tank warfare with armor angles, shell physics, and fleet upgrades.', platforms: ['Android', 'iOS'] },
+        { title: 'Hidden in the Room', cat: 'Arcade', sub: '3D Room-Escape Puzzle', desc: 'Explore 3D rooms, spot hidden objects, and solve spatial mysteries.', platforms: ['Android', 'iOS'] },
+        { title: 'Era of War', cat: 'Arcade', sub: 'Tactical Strategy', desc: 'Deploy units, defend bases, and outsmart opponents in strategy battles.', platforms: ['Android'] },
+        { title: "Bad Medicine: Doctor's Orders", cat: 'Arcade', sub: 'Fast Arcade Sim', desc: 'Treat quirky patients fast in a humorous time-management hospital game.', platforms: ['Android'] },
+        { title: 'Idle Sushi 24/7', cat: 'Arcade', sub: 'Restaurant Tycoon', desc: 'Automate sushi prep, upgrade chefs, and expand your dining empire.', platforms: ['Android'] },
+        { title: "Don't Get Eaten By Zombies", cat: 'Arcade', sub: 'Arcade Survival', desc: 'Evade zombie waves and scavenge gear in quick arcade runs.', platforms: ['Android'] },
+        { title: 'Bean Run & Dummy Dodge 3D', cat: 'Arcade', sub: '3D Physics Obstacles', desc: 'Lightweight 3D obstacle and ragdoll reflex challenges.', platforms: ['Android'] }
+      ];
+
+      const gamesGrid = document.getElementById('gamesGrid');
+      const gameFilters = document.querySelectorAll('#gameFilters .filter-btn');
+
+      function renderGames(cat = 'ALL') {
+        const list = games.filter((g) => {
+          if (cat === 'ALL') return true;
+          if (cat === 'WebGL') return g.platforms.some((p) => p === 'WebGL' || p === 'Steam' || p === 'PC');
+          return g.cat === cat;
+        });
+
+        gamesGrid.innerHTML = list
+          .map(
+            (g) => `
+            <article class="game-card">
+              <div>
+                <div class="game-meta">
+                  <span>${g.cat}</span>
+                  <span class="badge">${g.platforms[0]}</span>
+                </div>
+                <h3>${g.title}</h3>
+                <div class="game-sub">${g.sub}</div>
+                <p class="game-desc">${g.desc}</p>
+              </div>
+              <div class="game-foot">
+                <div class="tags">${g.platforms.map((p) => `<span class="tag">${p}</span>`).join('')}</div>
+              </div>
+            </article>
+          `
+          )
+          .join('');
+      }
+
+      gameFilters.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          gameFilters.forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          renderGames(btn.dataset.cat);
+        });
+      });
+
+      // --- YOUTUBE NEW & OLD CREATOR VIDEOS (#bulletforce & #bulletforcepc) ---
+      const initialNewVideos = [
+        {
+          id: 'MIO32l5N258',
+          title: 'Bullet Force PC Gameplay – 1ST PLACE! #bulletforcepc',
+          channel: 'Community Creator',
+          date: '2026-11-08',
+          tags: ['#bulletforce', '#bulletforcepc']
+        },
+        {
+          id: '3qFQTJT3exU',
+          title: 'Bullet Force | Gameplay PC — High FPS Match #bulletforcepc',
+          channel: 'its_VITALY MAJ',
+          date: '2025-10-25',
+          tags: ['#bulletforce', '#bulletforcepc']
+        }
+      ];
+
+      const initialOldVideos = [
+        {
+          id: 'Z0kv1vpPg7I',
+          title: 'FireFront Mobile FPS — Official Gameplay Footage #bulletforce',
+          channel: 'Blayze Games',
+          date: '2022-01-16',
+          tags: ['#bulletforce']
+        },
+        {
+          id: 'VfxsCk_jVgg',
+          title: 'How to Play Bullet Force on PC (Classic WebGL) #bulletforcepc',
+          channel: 'Bullet Force Archive',
+          date: '2017-05-04',
+          tags: ['#bulletforce', '#bulletforcepc']
+        }
+      ];
+
+      let newVideos = [...initialNewVideos];
+      let oldVideos = [...initialOldVideos];
+      let activeTagFilter = 'ALL';
+
+      const newVideosList = document.getElementById('newVideosList');
+      const oldVideosList = document.getElementById('oldVideosList');
+      const newCountBadge = document.getElementById('newCountBadge');
+      const oldCountBadge = document.getElementById('oldCountBadge');
+      const tagFilterButtons = document.querySelectorAll('#tagFilterBar .filter-btn');
+      const ytDebugLog = document.getElementById('ytDebugLog');
+      const ytApiModeLabel = document.getElementById('ytApiModeLabel');
+
+      function appendDebug(line) {
+        const t = new Date().toTimeString().slice(0, 8);
+        ytDebugLog.textContent += `\n[${t}] ${line}`;
+        ytDebugLog.scrollTop = ytDebugLog.scrollHeight;
+      }
+
+      function matchesTag(vid) {
+        if (activeTagFilter === 'ALL') return true;
+        if (activeTagFilter === 'BULLETFORCEPC') return vid.tags.includes('#bulletforcepc');
+        if (activeTagFilter === 'BULLETFORCE') return vid.tags.includes('#bulletforce');
+        return true;
+      }
+
+      function videoCardTemplate(v, eraLabel) {
+        return `
+          <div class="yt-video-card" data-vid="${v.id}" data-title="${v.title.replace(/"/g, '&quot;')}">
+            <div class="yt-thumb">
+              <img src="https://i.ytimg.com/vi/${v.id}/mqdefault.jpg" alt="${v.title.replace(/"/g, '&quot;')}" loading="lazy" />
+              <div class="yt-play-badge">▶</div>
+            </div>
+            <div class="yt-info">
+              <h4>${v.title}</h4>
+              <div class="yt-meta-line">${v.channel} • ${v.date} • ${eraLabel}</div>
+              <div class="tags">${v.tags.map((t) => `<span class="tag">${t}</span>`).join('')}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderCreatorLanes() {
+        const filteredNew = newVideos.filter(matchesTag);
+        const filteredOld = oldVideos.filter(matchesTag);
+
+        newCountBadge.textContent = filteredNew.length;
+        oldCountBadge.textContent = filteredOld.length;
+
+        newVideosList.innerHTML = filteredNew.length
+          ? filteredNew.map((v) => videoCardTemplate(v, 'NEW')).join('')
+          : `<p style="font-size:0.85rem; color:var(--text-muted);">No new videos for filter ${activeTagFilter}.</p>`;
+
+        oldVideosList.innerHTML = filteredOld.length
+          ? filteredOld.map((v) => videoCardTemplate(v, 'OLD')).join('')
+          : `<p style="font-size:0.85rem; color:var(--text-muted);">No old videos for filter ${activeTagFilter}.</p>`;
+      }
+
+      tagFilterButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          tagFilterButtons.forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          activeTagFilter = btn.dataset.tag;
+          appendDebug(`Tag filter -> ${activeTagFilter}`);
+          renderCreatorLanes();
+        });
+      });
+
+      document.getElementById('toggleDebugBtn').addEventListener('click', () => {
+        ytDebugLog.classList.toggle('open');
+      });
+
+      // Live YouTube Data API v3 Debugger for #bulletforce & #bulletforcepc
+      document.getElementById('runYtApiBtn').addEventListener('click', async () => {
+        const key = document.getElementById('ytApiKey').value.trim();
+        ytDebugLog.classList.add('open');
+
+        if (!key) {
+          appendDebug('WARN: Paste a YouTube Data API v3 key first to fetch live results.');
+          return;
+        }
+
+        const query = activeTagFilter === 'BULLETFORCEPC'
+          ? '#bulletforcepc'
+          : '#bulletforce #bulletforcepc';
+
+        ytApiModeLabel.textContent = 'SOURCE: QUERYING YT API...';
+        appendDebug(`GET search.list q="${query}" (NEW: order=date | OLD: publishedBefore=2022-01-01T00:00:00Z, order=viewCount)`);
+
+        const start = performance.now();
+        try {
+          const endpoint = 'https://www.googleapis.com/youtube/v3/search';
+          const encQ = encodeURIComponent(query);
+          const encKey = encodeURIComponent(key);
+
+          const [resNew, resOld] = await Promise.all([
+            fetch(`${endpoint}?part=snippet&type=video&maxResults=5&order=date&q=${encQ}&key=${encKey}`),
+            fetch(`${endpoint}?part=snippet&type=video&maxResults=5&order=viewCount&publishedBefore=2022-01-01T00:00:00Z&q=${encQ}&key=${encKey}`)
+          ]);
+
+          const dataNew = await resNew.json();
+          const dataOld = await resOld.json();
+          const ms = Math.round(performance.now() - start);
+
+          if (!resNew.ok) {
+            throw new Error(dataNew.error?.message || `HTTP ${resNew.status}`);
+          }
+
+          const toEntry = (item) => {
+            const title = item.snippet.title;
+            const desc = item.snippet.description || '';
+            const hasPc = /#?bulletforcepc|\bpc\b|webgl/i.test(`${title} ${desc}`);
+            return {
+              id: item.id.videoId,
+              title,
+              channel: item.snippet.channelTitle,
+              date: (item.snippet.publishedAt || '').slice(0, 10),
+              tags: hasPc ? ['#bulletforce', '#bulletforcepc'] : ['#bulletforce']
+            };
+          };
+
+          newVideos = (dataNew.items || []).filter((i) => i.id?.videoId).map(toEntry);
+          oldVideos = (dataOld.items || []).filter((i) => i.id?.videoId).map(toEntry);
+
+          ytApiModeLabel.textContent = `SOURCE: LIVE YT API (${newVideos.length} NEW / ${oldVideos.length} OLD)`;
+          appendDebug(`OK (${ms}ms): pageInfo.totalResults(new)=${dataNew.pageInfo?.totalResults ?? '?'}, pageInfo.totalResults(old)=${dataOld.pageInfo?.totalResults ?? '?'}`);
+          renderCreatorLanes();
+        } catch (err) {
+          ytApiModeLabel.textContent = 'SOURCE: API ERROR';
+          appendDebug(`ERR: ${err.message}`);
+        }
+      });
+
+      // --- MODAL VIDEO PLAYER ---
+      const modal = document.getElementById('playerModal');
+      const frame = document.getElementById('playerFrame');
+      const titleEl = document.getElementById('playerTitle');
+
+      function handleVideoClick(e) {
+        const card = e.target.closest('.yt-video-card');
+        if (!card) return;
+        const vid = card.dataset.vid;
+        titleEl.textContent = card.dataset.title;
+        frame.src = `https://www.youtube.com/embed/${vid}?autoplay=1`;
+        modal.classList.add('open');
+        appendDebug(`Opened player modal -> videoId=${vid}`);
+      }
+
+      newVideosList.addEventListener('click', handleVideoClick);
+      oldVideosList.addEventListener('click', handleVideoClick);
+
+      function closeModal() {
+        modal.classList.remove('open');
+        frame.src = '';
+      }
+
+      document.getElementById('closePlayerBtn').addEventListener('click', closeModal);
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+      });
+
+      // --- FORMS ---
+      document.getElementById('creatorForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const data = Object.fromEntries(new FormData(e.target).entries());
+        const saved = JSON.parse(localStorage.getItem('blayze_creator_apps') || '[]');
+        saved.push({ ...data, submittedAt: new Date().toISOString() });
+        localStorage.setItem('blayze_creator_apps', JSON.stringify(saved));
+        document.getElementById('creatorFeedback').textContent = '✓ Application saved locally. Join discord.gg/RfWvhZD for community updates.';
+        e.target.reset();
+      });
+
+      document.getElementById('supportForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const data = Object.fromEntries(new FormData(e.target).entries());
+        const saved = JSON.parse(localStorage.getItem('blayze_support_notes') || '[]');
+        saved.push({ ...data, submittedAt: new Date().toISOString() });
+        localStorage.setItem('blayze_support_notes', JSON.stringify(saved));
+        document.getElementById('supportFeedback').textContent = '✓ Request saved locally. For urgent help, also check discord.gg/RfWvhZD.';
+        e.target.reset();
+      });
+
+      renderGames();
+      renderCreatorLanes();
+    })();
+  </script>
+</body>
+</html>
